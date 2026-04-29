@@ -119,8 +119,22 @@ bse_switch = false;
 var brght_bol = false;
 var cntrs_bol = false;
 var focusTimeout;
+var sliderKeyStep = {
+    "#acc-volt": 1,
+    "#spot-size": 1,
+    "#z-pos": 1,
+    "#brightness": 1,
+    "#contrast": 1,
+    "#magnification": 0.1,
+    "#focus-coarse": 0.5,
+    "#focus-fine": 1,
+    "#astigmatism-x": 0.5,
+    "#astigmatism-y": 0.5
+};
 var focusCoarseKeyStep = 0.5;
 var focusFineKeyStep = 1;
+var shortcutDrawFrame = null;
+var shortcutAstigmatismDirty = false;
 
 if ($.ui && $.ui.slider) {
     $.ui.slider.prototype._normValueFromMouse = function (position) {
@@ -278,6 +292,116 @@ var activate_dd = (dom_name) => {
 var deactivate_dd = (dom_name) => {
     $(dom_name).selectmenu("disable");
     $(dom_name + "-button").toggleClass("current-control", false);
+}
+
+var isButtonShortcutAvailable = (dom_name) => {
+    let control = $(dom_name);
+    return control.length && !control.prop("disabled") && !control.hasClass("btn-disabled");
+}
+
+var triggerButtonShortcut = (dom_name) => {
+    if (!isButtonShortcutAvailable(dom_name)) return false;
+    $(dom_name).trigger("click");
+    return true;
+}
+
+var triggerToggleShortcut = (dom_name) => {
+    let control = $(dom_name);
+    if (!control.length || control.prop("disabled")) return false;
+    control.trigger("click");
+    return true;
+}
+
+var selectSampleShortcut = (sampleValue) => {
+    let samples = $("#samples");
+    if (!samples.length || samples.selectmenu("option", "disabled")) return false;
+
+    samples.val(sampleValue);
+    samples.selectmenu("refresh");
+    applySampleSelection(sampleValue);
+    $("#samples-button").toggleClass("current-control", false);
+    return true;
+}
+
+var applySampleSelection = (sampleValue) => {
+    switch (sampleValue) {
+        case "sample1":
+            clear_Intervals();
+            currentSEsample = document.getElementById("SE-sample1");
+            currentBSEsample = document.getElementById("BSE-sample1");
+            optimalSEsample = document.getElementById("optimal_SE-sample1");
+            optimalBSEsample = document.getElementById("optimal_BSE-sample1");
+            scaleBar_size = 5.4;
+            scaleBar_unit = 20;
+            if (stageRotation_value != 76 && htOn == false) {
+                stageRotation_sample1 = new stageRotation(stageRotation_value, 76);
+                stageRotation_sample1.start();
+            }
+            break;
+        case "sample2":
+            clear_Intervals();
+            currentSEsample = document.getElementById("SE-sample2");
+            currentBSEsample = document.getElementById("BSE-sample2");
+            optimalSEsample = document.getElementById("optimal_SE-sample2");
+            optimalBSEsample = document.getElementById("optimal_BSE-sample2");
+            scaleBar_size = 5.3;
+            scaleBar_unit = 5;
+            if (stageRotation_value != 88 && htOn == false) {
+                stageRotation_sample2 = new stageRotation(stageRotation_value, 88);
+                stageRotation_sample2.start();
+            }
+            break;
+        case "sample3":
+            clear_Intervals();
+            currentSEsample = document.getElementById("SE-sample3");
+            currentBSEsample = document.getElementById("BSE-sample3");
+            optimalSEsample = document.getElementById("optimal_SE-sample3");
+            optimalBSEsample = document.getElementById("optimal_BSE-sample3");
+            scaleBar_size = 4.1;
+            scaleBar_unit = 10;
+            if (stageRotation_value != 93 && htOn == false) {
+                stageRotation_sample3 = new stageRotation(stageRotation_value, 93);
+                stageRotation_sample3.start();
+            }
+            break;
+        case "sample4":
+            clear_Intervals();
+            currentSEsample = document.getElementById("SE-sample4");
+            currentBSEsample = document.getElementById("BSE-sample4");
+            optimalSEsample = document.getElementById("optimal_SE-sample4");
+            optimalBSEsample = document.getElementById("optimal_BSE-sample4");
+            scaleBar_size = 6.6;
+            scaleBar_unit = 5;
+            if (stageRotation_value != 99 && htOn == false) {
+                stageRotation_sample4 = new stageRotation(stageRotation_value, 99);
+                stageRotation_sample4.start();
+            }
+            break;
+        default:
+            return;
+    }
+
+    currentMicrograph.src = currentSEsample.src;
+    optimalMicrograph.src = optimalSEsample.src;
+    example_img.src = optimalMicrograph.src;
+    sample_reset_fn();
+    if (htOn) {
+        astigm_fn(astig_x, astig_y);
+        $("#astigmatism-x").slider("value", 0);
+        $("#astigmatism-y").slider("value", 0);
+        $("#focus-fine").slider("option", "max", 100 + minBlur);
+        $("#focus-fine").slider("value", 10);
+        $("#focus-fine").slider("value", $("#focus-fine").slider("value"));
+        $("#focus-coarse").slider("option", "max", maxBlur);
+        $("#focus-coarse").slider("value", 30);
+        $("#focus-coarse").slider("value", $("#focus-coarse").slider("value"));
+        $("#contrast").slider("value", contrastSlider);
+        $("#brightness").slider("value", 0);
+        brightSlider = $("#brightness").slider("value");
+        focusTimeout = setTimeout(changeSample_fn, 100);
+    }
+
+    if (SEM_step_num == 7) next_step();
 }
 // ======================= END ======================== //
 // ======================= START ======================== //
@@ -567,79 +691,7 @@ $(document).ready(function () {
     $("#samples").selectmenu({
         select: function (event, data) {
             $("#samples-button").toggleClass("current-control", false);
-            switch (data.item.value) {
-                case "sample1":
-                    clear_Intervals();
-                    currentSEsample = document.getElementById("SE-sample1");
-                    currentBSEsample = document.getElementById("BSE-sample1");
-                    optimalSEsample = document.getElementById("optimal_SE-sample1");
-                    optimalBSEsample = document.getElementById("optimal_BSE-sample1");
-                    scaleBar_size = 5.4;
-                    scaleBar_unit = 20;
-                    if (stageRotation_value != 76 && htOn == false) {
-                        stageRotation_sample1 = new stageRotation(stageRotation_value, 76);
-                        stageRotation_sample1.start();
-                    }
-                    break;
-                case "sample2":
-                    clear_Intervals();
-                    currentSEsample = document.getElementById("SE-sample2");
-                    currentBSEsample = document.getElementById("BSE-sample2");
-                    optimalSEsample = document.getElementById("optimal_SE-sample2");
-                    optimalBSEsample = document.getElementById("optimal_BSE-sample2");
-                    scaleBar_size = 5.3;
-                    scaleBar_unit = 5;
-                    if (stageRotation_value != 88 && htOn == false) {
-                        stageRotation_sample2 = new stageRotation(stageRotation_value, 88);
-                        stageRotation_sample2.start();
-                    }
-                    break;
-                case "sample3":
-                    clear_Intervals();
-                    currentSEsample = document.getElementById("SE-sample3");
-                    currentBSEsample = document.getElementById("BSE-sample3");
-                    optimalSEsample = document.getElementById("optimal_SE-sample3");
-                    optimalBSEsample = document.getElementById("optimal_BSE-sample3");
-                    scaleBar_size = 4.1;
-                    scaleBar_unit = 10;
-                    if (stageRotation_value != 93 && htOn == false) {
-                        stageRotation_sample3 = new stageRotation(stageRotation_value, 93);
-                        stageRotation_sample3.start();
-                    }
-                    break;
-                case "sample4":
-                    clear_Intervals();
-                    currentSEsample = document.getElementById("SE-sample4");
-                    currentBSEsample = document.getElementById("BSE-sample4");
-                    optimalSEsample = document.getElementById("optimal_SE-sample4");
-                    optimalBSEsample = document.getElementById("optimal_BSE-sample4");
-                    scaleBar_size = 6.6;
-                    scaleBar_unit = 5;
-                    if (stageRotation_value != 99 && htOn == false) {
-                        stageRotation_sample4 = new stageRotation(stageRotation_value, 99);
-                        stageRotation_sample4.start();
-                    }
-                    break;
-            }
-            currentMicrograph.src = currentSEsample.src;
-            optimalMicrograph.src = optimalSEsample.src;
-            example_img.src = optimalMicrograph.src;
-            sample_reset_fn();
-            if (htOn) {   
-            astigm_fn(astig_x, astig_y); 
-            $("#astigmatism-x").slider("value", 0);
-            $("#astigmatism-y").slider("value", 0); 
-            $("#focus-fine").slider("option", "max", 100 + minBlur); 
-            $("#focus-fine").slider("value", 10);
-            $("#focus-fine").slider("value", $("#focus-fine").slider("value"));         
-            $("#focus-coarse").slider("option", "max", maxBlur);
-            $("#focus-coarse").slider("value", 30);
-            $("#focus-coarse").slider("value", $("#focus-coarse").slider("value"));  
-            $("#contrast").slider("value", contrastSlider);
-            $("#brightness").slider("value", 0);
-            brightSlider = $("#brightness").slider("value"); 
-            focusTimeout = setTimeout(changeSample_fn, 100);
-                }
+            applySampleSelection(data.item.value);
         },
         disabled: true
     });
@@ -659,43 +711,225 @@ $(document).ready(function () {
 triggerResize();
 window.onresize = triggerResize;
 
+function handleSliderShortcut(sliderSelector, direction) {
+    let slider = $(sliderSelector);
+    if (!slider.length || slider.slider("option", "disabled")) return false;
+
+    let step = sliderKeyStep[sliderSelector] || Number(slider.slider("option", "step")) || 1;
+    let currentValue = Number(slider.slider("value"));
+    let min = Number(slider.slider("option", "min"));
+    let max = Number(slider.slider("option", "max"));
+    let nextValue = Math.max(min, Math.min(max, currentValue + direction * step));
+
+    if (sliderSelector == "#z-pos" && !freeExploreMode && SEM_step_num == 6 && nextValue > 3) return false;
+    if (!nudgeSlider(sliderSelector, direction * step)) return false;
+
+    let value = Number(slider.slider("value"));
+
+    switch (sliderSelector) {
+        case "#acc-volt":
+            accVoltSlider = parseInt(scroll_equation(value, 0, 4, -20, 50));
+            scheduleShortcutDraw();
+            if (!freeExploreMode && SEM_step_num == 8) {
+                $("#btn-ht").toggleClass("btn-disabled", false);
+                next_step();
+            }
+            break;
+        case "#spot-size":
+            spotsizeBright = parseInt(scroll_equation(value, 0, 4, -15, 30));
+            if (spotsizeBright < 0) spotsizeBright *= -2;
+            spotsizeFocus = parseInt(scroll_equation(value, 0, 5, -7, 21));
+            focus_fn(false);
+            scheduleShortcutDraw();
+            if (!freeExploreMode && SEM_step_num == 10) next_step();
+            break;
+        case "#z-pos":
+            zposFocus = parseInt(scroll_equation(value, 0, 5, 0, 8));
+            zposTrim = scroll_equation(value, 0, 5, 0, 0.20);
+            focus_fn(false);
+            scheduleShortcutDraw();
+            if (!freeExploreMode && SEM_step_num == 6 && value <= 3 && value != 0) {
+                $("#z-pos").toggleClass("current-slider", false);
+                $("#z-pos").slider("disable");
+                stopSEMLoop();
+                SEMChamberAnimation(true, 55, 66, liftStage);
+            }
+            if (SEM_step_num != 6 && zposFocus == 8) {
+                $("#micrograph-wrapper").toggleClass("totally-hidden", true);
+                $(".broken").toggleClass("totally-hidden", false);
+            }
+            if (!freeExploreMode && SEM_step_num == 11) next_step();
+            break;
+        case "#brightness":
+            brightSlider = value;
+            scheduleShortcutDraw();
+            brght_bol = true;
+            if (!freeExploreMode && SEM_step_num == 12 && cntrs_bol == true) next_step();
+            break;
+        case "#contrast":
+            contrastSlider = value;
+            scheduleShortcutDraw();
+            cntrs_bol = true;
+            if (!freeExploreMode && SEM_step_num == 12 && brght_bol == true) next_step();
+            break;
+        case "#magnification":
+            magnifcTrim = value / 10;
+            scheduleShortcutDraw();
+            break;
+        case "#focus-coarse":
+            focus_fn(false);
+            scheduleShortcutDraw();
+            if (!freeExploreMode && SEM_step_num == 13 && allFocus <= 6.5) next_step();
+            break;
+        case "#focus-fine":
+            syncFineFocusValue();
+            focus_fn(false);
+            scheduleShortcutDraw();
+            if (!freeExploreMode && SEM_step_num == 14) next_step();
+            break;
+        case "#astigmatism-x":
+            astig_xSlider = value;
+            shortcutAstigmatismDirty = true;
+            scheduleShortcutDraw();
+            checkAstigmatismShortcutStep();
+            break;
+        case "#astigmatism-y":
+            astig_ySlider = value;
+            shortcutAstigmatismDirty = true;
+            scheduleShortcutDraw();
+            checkAstigmatismShortcutStep();
+            break;
+    }
+
+    return true;
+}
+
+function checkAstigmatismShortcutStep() {
+    let aa = Math.abs(astig_x - astig_xSlider);
+    let bb = Math.abs(astig_y - astig_ySlider);
+    if (!freeExploreMode && SEM_step_num == 15 && aa <= 4 && bb <= 4) next_step();
+}
+
+function scheduleShortcutDraw() {
+    if (!htOn || shortcutDrawFrame != null) return;
+    shortcutDrawFrame = requestAnimationFrame(function () {
+        shortcutDrawFrame = null;
+        if (shortcutAstigmatismDirty) {
+            shortcutAstigmatismDirty = false;
+            astigm_fn(astig_x, astig_y);
+        }
+        drawIt();
+    });
+}
+
 $(document).on("keydown", function (event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if ($(event.target).is("input, textarea, select, [contenteditable='true']")) return;
 
     let handled = false;
+    let key = (event.key || "").toLowerCase();
 
-    // Wheel-to-key adapters emit frequent z/x/c/v pulses, so keep each nudge small.
-    switch ((event.key || "").toLowerCase()) {
+    if (event.repeat && "asdfg5671234".includes(key)) {
+        event.preventDefault();
+        return;
+    }
+
+    switch (key) {
+        case "a":
+            handled = triggerToggleShortcut("#btn-ht");
+            break;
+        case "s":
+            handled = triggerToggleShortcut("#btn-se");
+            break;
+        case "d":
+            handled = triggerButtonShortcut("#btn-vent");
+            break;
+        case "f":
+            handled = triggerButtonShortcut("#btn-chamber");
+            break;
+        case "g":
+            handled = triggerButtonShortcut("#btn-evacuate");
+            break;
+        case "1":
+            handled = selectSampleShortcut("sample1");
+            break;
+        case "2":
+            handled = selectSampleShortcut("sample2");
+            break;
+        case "3":
+            handled = selectSampleShortcut("sample3");
+            break;
+        case "4":
+            handled = selectSampleShortcut("sample4");
+            break;
+        case "5":
+            handled = triggerButtonShortcut("#btn-tvrate");
+            break;
+        case "6":
+            handled = triggerButtonShortcut("#btn-scan1");
+            break;
+        case "7":
+            handled = triggerButtonShortcut("#btn-scan2");
+            break;
+        case "q":
+            handled = handleSliderShortcut("#acc-volt", -1);
+            break;
+        case "w":
+            handled = handleSliderShortcut("#acc-volt", 1);
+            break;
+        case "e":
+            handled = handleSliderShortcut("#spot-size", -1);
+            break;
+        case "r":
+            handled = handleSliderShortcut("#spot-size", 1);
+            break;
+        case "t":
+            handled = handleSliderShortcut("#z-pos", -1);
+            break;
+        case "y":
+            handled = handleSliderShortcut("#z-pos", 1);
+            break;
+        case "u":
+            handled = handleSliderShortcut("#brightness", -1);
+            break;
+        case "i":
+            handled = handleSliderShortcut("#brightness", 1);
+            break;
+        case "o":
+            handled = handleSliderShortcut("#contrast", -1);
+            break;
+        case "p":
+            handled = handleSliderShortcut("#contrast", 1);
+            break;
+        case "j":
+            handled = handleSliderShortcut("#magnification", -1);
+            break;
+        case "k":
+            handled = handleSliderShortcut("#magnification", 1);
+            break;
         case "z":
-            handled = nudgeSlider("#focus-coarse", -focusCoarseKeyStep);
-            if (handled) {
-                focus_fn();
-                if (!freeExploreMode && SEM_step_num == 13 && allFocus <= 6.5) next_step();
-            }
+            handled = handleSliderShortcut("#focus-coarse", -1);
             break;
         case "x":
-            handled = nudgeSlider("#focus-coarse", focusCoarseKeyStep);
-            if (handled) {
-                focus_fn();
-                if (!freeExploreMode && SEM_step_num == 13 && allFocus <= 6.5) next_step();
-            }
+            handled = handleSliderShortcut("#focus-coarse", 1);
             break;
         case "c":
-            handled = nudgeSlider("#focus-fine", -focusFineKeyStep);
-            if (handled) {
-                syncFineFocusValue();
-                focus_fn();
-                if (!freeExploreMode && SEM_step_num == 14) next_step();
-            }
+            handled = handleSliderShortcut("#focus-fine", -1);
             break;
         case "v":
-            handled = nudgeSlider("#focus-fine", focusFineKeyStep);
-            if (handled) {
-                syncFineFocusValue();
-                focus_fn();
-                if (!freeExploreMode && SEM_step_num == 14) next_step();
-            }
+            handled = handleSliderShortcut("#focus-fine", 1);
+            break;
+        case "b":
+            handled = handleSliderShortcut("#astigmatism-x", -1);
+            break;
+        case "n":
+            handled = handleSliderShortcut("#astigmatism-x", 1);
+            break;
+        case "m":
+            handled = handleSliderShortcut("#astigmatism-y", -1);
+            break;
+        case "l":
+            handled = handleSliderShortcut("#astigmatism-y", 1);
             break;
     }
 
@@ -1077,12 +1311,12 @@ function changeSample_fn() {
     focus_fn();
 }
 
-function focus_fn() {
+function focus_fn(drawNow = true) {
     focus1 = $("#focus-coarse").slider("value") - minBlur;
     allFocus = focus1 + spotsizeFocus + zposFocus;
     if (allFocus < 0) allFocus = allFocus * (-1);
     allFocus += reducedBlur;
-    if (htOn) drawIt();
+    if (drawNow && htOn) drawIt();
 }
 
 function syncFineFocusValue(sliderValue = $("#focus-fine").slider("value")) {
