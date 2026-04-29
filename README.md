@@ -4,6 +4,36 @@
 
 ## 用法
 
+本地模拟器一键启动:
+
+```powershell
+.\start_sem_simulator.cmd
+```
+
+它会启动本地 HTTP 服务，并自动打开:
+
+```text
+http://127.0.0.1:8000/SEM_simulator.html
+```
+
+如果 8000 端口已被占用，脚本会自动尝试下一个可用端口。
+
+手动指定端口:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\serve_sem_local.ps1 -Port 8080
+```
+
+只启动服务，不自动打开浏览器:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\serve_sem_local.ps1 -NoBrowser
+```
+
+停止服务: 在启动窗口按 `Ctrl+C`。
+
+## 爬取脚本
+
 ```powershell
 python .\scrape_site.py
 ```

@@ -131,10 +131,6 @@ function SEM_step_16() {
     display_instruction();
     activate_sqr_btn("#btn-save");
     SEM_step_num = 17;
-    gtag("event", "level_end", {
-        level_name: "SEM simulator completed",
-        success: true
-    });
 }
 
 function SEM_step_17() {

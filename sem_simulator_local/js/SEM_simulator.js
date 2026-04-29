@@ -153,14 +153,86 @@ var deactivate_sqr_btn = (dom_name, on_off = "off") => {
     $(dom_name).toggleClass("current-control", false);
 }
 
+var freeExploreMode = false;
+var freeExploreSliders = [
+    "#acc-volt",
+    "#spot-size",
+    "#z-pos",
+    "#brightness",
+    "#contrast",
+    "#magnification",
+    "#focus-coarse",
+    "#focus-fine",
+    "#astigmatism-x",
+    "#astigmatism-y"
+];
+
 var activate_slider = (dom_name) => {
     $(dom_name).slider("enable");
-    $(dom_name).toggleClass("current-slider", true);
+    $(dom_name).toggleClass("current-slider", !freeExploreMode);
 }
 
 var deactivate_slider = (dom_name) => {
+    if (freeExploreMode) return;
     $(dom_name).slider("disable");
     $(dom_name).toggleClass("current-slider", false);
+}
+
+var enable_free_explore_sliders = () => {
+    freeExploreSliders.forEach((dom_name) => {
+        $(dom_name).slider("enable");
+        $(dom_name).toggleClass("current-slider", false);
+    });
+}
+
+var set_free_explore_available = (available) => {
+    $("#free-explore-toggle").prop("disabled", !available);
+
+    if (!available && freeExploreMode) {
+        freeExploreMode = false;
+        $("#free-explore-toggle").prop("checked", false);
+        restore_flow_sliders();
+    }
+}
+
+var restore_flow_sliders = () => {
+    freeExploreSliders.forEach((dom_name) => {
+        $(dom_name).slider("disable");
+        $(dom_name).toggleClass("current-slider", false);
+    });
+
+    switch (SEM_step_num) {
+        case 6:
+        case 11:
+            activate_slider("#z-pos");
+            break;
+        case 8:
+            activate_slider("#acc-volt");
+            break;
+        case 10:
+            activate_slider("#spot-size");
+            break;
+        case 12:
+            activate_slider("#brightness");
+            activate_slider("#contrast");
+            break;
+        case 13:
+            activate_slider("#focus-coarse");
+            break;
+        case 15:
+            activate_slider("#astigmatism-x");
+            activate_slider("#astigmatism-y");
+            break;
+        case 16:
+        case 17:
+            activate_slider("#acc-volt");
+            activate_slider("#spot-size");
+            activate_slider("#z-pos");
+            activate_slider("#brightness");
+            activate_slider("#contrast");
+            activate_slider("#magnification");
+            break;
+    }
 }
 
 var activate_dd = (dom_name) => {
@@ -225,11 +297,6 @@ const display_instruction = () => {
 // ======================= ================ END END SIMULATOR (INIT)================= ==================== //
 // ======================= ============== START SLIDERS ============= ======================== //
 $(document).ready(function () {
-    if (localStorage.getItem('cookies')) {
-        setConsent();
-    } else {
-        $('#cookies-modal').toggleClass('totally-hidden', false);
-    }
     sample_reset_fn();
     $("#acc-volt").slider({
         range: "min",
@@ -246,7 +313,7 @@ $(document).ready(function () {
         },
         stop: function (event, ui) {
             accVoltSlider = parseInt(scroll_equation(ui.value, 0, 4, -20, 50));
-            if (SEM_step_num == 8) {
+            if (!freeExploreMode && SEM_step_num == 8) {
                 $("#btn-ht").toggleClass("btn-disabled", false);
                 next_step();
             }
@@ -276,7 +343,7 @@ $(document).ready(function () {
             focus_fn();
         },
         stop: function (event, ui) {
-            if (SEM_step_num == 10) next_step();
+            if (!freeExploreMode && SEM_step_num == 10) next_step();
         }
     });
     $("#spot-size").slider("pips", {
@@ -297,14 +364,14 @@ $(document).ready(function () {
         slide: function (event, ui) {
             zposFocus = parseInt(scroll_equation(ui.value, 0, 5, 0, 8));
             zposTrim = scroll_equation(ui.value, 0, 5, 0, 0.20);
-            if (SEM_step_num == 6 && ui.value > 3 && ui.value <= 5) {
+            if (!freeExploreMode && SEM_step_num == 6 && ui.value > 3 && ui.value <= 5) {
                 return false;
             } else {
                 focus_fn();
             }
         },
         stop: function (event, ui) {
-            if (SEM_step_num == 6 && ui.value <= 3 && ui.value != 0 ) {
+            if (!freeExploreMode && SEM_step_num == 6 && ui.value <= 3 && ui.value != 0 ) {
                 $("#z-pos").toggleClass("current-slider", false);;
                 $("#z-pos").slider("disable");
                 stopSEMLoop();
@@ -316,7 +383,7 @@ $(document).ready(function () {
                 $(".broken").toggleClass("totally-hidden", false);
             }
 
-            if (SEM_step_num == 11) {
+            if (!freeExploreMode && SEM_step_num == 11) {
                 next_step();
             }
         }
@@ -341,7 +408,7 @@ $(document).ready(function () {
         },
         stop: function (event, ui) {
             brght_bol = true;
-            if (SEM_step_num == 12 && cntrs_bol == true) next_step();
+            if (!freeExploreMode && SEM_step_num == 12 && cntrs_bol == true) next_step();
         },
         disabled: true
     });
@@ -361,7 +428,7 @@ $(document).ready(function () {
         },
         stop: function (event, ui) {
             cntrs_bol = true;
-            if (SEM_step_num == 12 && brght_bol == true) next_step();
+            if (!freeExploreMode && SEM_step_num == 12 && brght_bol == true) next_step();
         },
         disabled: true
     });
@@ -394,7 +461,7 @@ $(document).ready(function () {
             focus_fn();
         },
         stop: function (event, ui) {
-            if (SEM_step_num == 13 && allFocus <= 6.5) next_step();
+            if (!freeExploreMode && SEM_step_num == 13 && allFocus <= 6.5) next_step();
         },
         disabled: true
     });
@@ -412,7 +479,7 @@ $(document).ready(function () {
             focus_fn();
         },
         stop: function (event, ui) {
-            if (SEM_step_num == 14) next_step();
+            if (!freeExploreMode && SEM_step_num == 14) next_step();
         },
         disabled: true
     });
@@ -435,7 +502,7 @@ $(document).ready(function () {
            let bb = astig_y - astig_ySlider;
             if ((aa) < 0) aa = aa * (-1);
             if ((bb) < 0) bb = bb * (-1);
-            if (SEM_step_num == 15 && aa <=4 && bb <=4) next_step();
+            if (!freeExploreMode && SEM_step_num == 15 && aa <=4 && bb <=4) next_step();
         },
         disabled: true
     });
@@ -458,7 +525,7 @@ $(document).ready(function () {
            let bb = astig_y - astig_ySlider;
             if ((aa) < 0) aa = aa * (-1);
             if ((bb) < 0) bb = bb * (-1);
-            if (SEM_step_num == 15 && aa <=4 && bb <=4) next_step();
+            if (!freeExploreMode && SEM_step_num == 15 && aa <=4 && bb <=4) next_step();
         },
         disabled: true
     });
@@ -541,6 +608,14 @@ $(document).ready(function () {
         },
         disabled: true
     });
+    $("#free-explore-toggle").on("change", function () {
+        freeExploreMode = this.checked;
+        if (freeExploreMode) {
+            enable_free_explore_sliders();
+        } else {
+            restore_flow_sliders();
+        }
+    });
     $("#optimal-div").resizable();
     $(".modal").draggable({handles: "n, e, s, w, sw, se, nw, ne"});
     triggerResize();
@@ -561,14 +636,14 @@ $(document).on("keydown", function (event) {
             handled = nudgeSlider("#focus-coarse", -focusCoarseKeyStep);
             if (handled) {
                 focus_fn();
-                if (SEM_step_num == 13 && allFocus <= 6.5) next_step();
+                if (!freeExploreMode && SEM_step_num == 13 && allFocus <= 6.5) next_step();
             }
             break;
         case "x":
             handled = nudgeSlider("#focus-coarse", focusCoarseKeyStep);
             if (handled) {
                 focus_fn();
-                if (SEM_step_num == 13 && allFocus <= 6.5) next_step();
+                if (!freeExploreMode && SEM_step_num == 13 && allFocus <= 6.5) next_step();
             }
             break;
         case "c":
@@ -576,7 +651,7 @@ $(document).on("keydown", function (event) {
             if (handled) {
                 syncFineFocusValue();
                 focus_fn();
-                if (SEM_step_num == 14) next_step();
+                if (!freeExploreMode && SEM_step_num == 14) next_step();
             }
             break;
         case "v":
@@ -584,7 +659,7 @@ $(document).on("keydown", function (event) {
             if (handled) {
                 syncFineFocusValue();
                 focus_fn();
-                if (SEM_step_num == 14) next_step();
+                if (!freeExploreMode && SEM_step_num == 14) next_step();
             }
             break;
     }
@@ -716,10 +791,12 @@ $('#btn-ht').click(function (e) {
         ctx.globalAlpha = 1;
         focus_fn();
         if (SEM_step_num == 9) next_step();
+        set_free_explore_available(true);
     } else {
         this.value = "off";
         $(this).toggleClass("ht-btn-active", false);
         $("#scalebar-div").toggleClass("totally-hidden", true);
+        set_free_explore_available(false);
         ctx.clearRect(0, 0, w, h);
         ctx.globalAlpha = alpha;
         ctx.drawImage(sprites[stageRotation_value - 1], 0, 0, w, h);
@@ -1111,81 +1188,5 @@ function saveCANVAS(thecanvas, filename) {
     lnk.click();
 }
 // ======================= END ======================== //
-// =======================  START  ==================== //
-$("#close-resize").click(() => {
-    toogle_fn("#modal-resize", "totally-hidden", false);
-    gtag("event", "level_start", {
-        "level_name": "SEM simulator begins"
-    });       
-    gtag('event', 'page_view', {
-        'page_title': `SEM simulator`,
-        'content_group': `SEM module`,
-        'page_location': `${window.location.href}`
-    });
-});
-// =======================   END END   ======================== //
-// =========== COOKIES  ================== //
-function setConsent() {
-    var accept_cookies = localStorage.getItem('cookies');
-    if (accept_cookies === "accept") {
-        console.log("cookie accepted");
-        consentGranted();
-    } 
-}
-$("#accept-cookies-btn").click(function (e) {
-    e.preventDefault();
-    localStorage.setItem("cookies", "accept");
-    $('#cookies-modal').toggleClass('totally-hidden', true);
-    setConsent();
-});
-$("#deny-cookies-btn").click(function (e) {
-    e.preventDefault();
-    localStorage.setItem("cookies", "deny");
-    $('#cookies-modal').toggleClass('totally-hidden', true);
-    setConsent();
-});
-// ======================= END END END COOKIES ================== //
-// ======================= SITEMAP ================== //
-var acc = document.getElementsByClassName("sitemap-section-title");
-var i;
+// Local SEM simulator build.
 
-for (i = 0; i < acc.length; i++) {
-    acc[i].addEventListener("click", function() {
-        this.classList.toggle("active");
-        var sitemap_section_list = this.nextElementSibling;
-        if (sitemap_section_list.style.display === "block") {
-            sitemap_section_list.style.display = "none";
-        } else {
-            sitemap_section_list.style.display = "block";
-        }
-    });
-}
-$("#close-sitemap").click(() => {
-    $('#modal-sitemap').toggleClass('totally-hidden', true);
-});
-$("#myscope-logo").click(() => {
-    $('#modal-sitemap').toggleClass('totally-hidden', false);
-});
-// ======================= END END END SITEMAP ================== //
-// ======================= ================================= =============================== //
-    // Function to check screen size and toggle class
-    function toggleAlertOnPhoneSize() {
-        if ($(window).width() <= 1023) { 
-            $('#modal-resize #resize-content').toggleClass("totally-hidden", true);
-            $('#modal-resize #mobile-alert').toggleClass("totally-hidden", false);
-            $('#resize-window.modal-window').css('width', '80%');
-        } else {
-            $('#modal-resize #resize-content').toggleClass("totally-hidden", false);
-            $('#modal-resize #mobile-alert').toggleClass("totally-hidden", true);
-            $('#resize-window.modal-window').css('width', '50%');
-        }
-    }
-
-    // Initial check when the document is ready
-    toggleAlertOnPhoneSize();
-
-    // Check on window resize
-    $(window).resize(function() {
-        toggleAlertOnPhoneSize();
-    });
-// ======================= ================================= =============================== //
