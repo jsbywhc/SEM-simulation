@@ -28,7 +28,7 @@ function SEM_step_2() {
 function SEM_step_3() {
     display_instruction();
     stopSEMLoop();
-    $("#btn-chamber").html("CLOSE");
+    $("#btn-chamber").html("关闭");
     activate_sqr_btn("#btn-chamber");
     $("#btn-chamber").toggleClass("btn-active", false);
     SEM_step_num = 4;

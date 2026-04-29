@@ -122,6 +122,41 @@ var focusTimeout;
 var focusCoarseKeyStep = 0.5;
 var focusFineKeyStep = 1;
 
+if ($.ui && $.ui.slider) {
+    $.ui.slider.prototype._normValueFromMouse = function (position) {
+        var rect = this.element[0].getBoundingClientRect();
+        var scaleX = rect.width / this.element.outerWidth();
+        var scaleY = rect.height / this.element.outerHeight();
+        var mouseX = position.clientX != null ? position.clientX : position.x - window.pageXOffset;
+        var mouseY = position.clientY != null ? position.clientY : position.y - window.pageYOffset;
+        var pixelTotal;
+        var pixelMouse;
+        var percentMouse;
+        var valueTotal;
+        var valueMouse;
+
+        if (this.orientation === "horizontal") {
+            pixelTotal = rect.width;
+            pixelMouse = mouseX - rect.left - (this._clickOffset ? this._clickOffset.left * scaleX : 0);
+        } else {
+            pixelTotal = rect.height;
+            pixelMouse = mouseY - rect.top - (this._clickOffset ? this._clickOffset.top * scaleY : 0);
+        }
+
+        percentMouse = pixelMouse / pixelTotal;
+        percentMouse = Math.max(0, Math.min(1, percentMouse));
+
+        if (this.orientation === "vertical") {
+            percentMouse = 1 - percentMouse;
+        }
+
+        valueTotal = this._valueMax() - this._valueMin();
+        valueMouse = this._valueMin() + percentMouse * valueTotal;
+
+        return this._trimAlignValue(valueMouse);
+    };
+}
+
 
 // ======================= START ======================== //
 const sample_reset_fn = () => {
@@ -755,7 +790,7 @@ $('.btn').click(function (e) {
             tvNoise();
             break;
         case "btn-save":
-            saveCANVAS(canvas, "image from the SEM simulator - www.myscope.training.png");
+            saveCANVAS(canvas, "SEM显微图像.png");
             $(this).toggleClass("btn-active", false);
             $(this).prop('disabled', false);
             $(this).css("cursor", "pointer");

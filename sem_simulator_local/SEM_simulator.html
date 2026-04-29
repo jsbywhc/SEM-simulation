@@ -5,15 +5,15 @@ copyright:This work is licensed under a Creative Commons Attribution 4.0 Interna
 -->
 <!--< >-->
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="google" content="notranslate">
-    <meta http-equiv="Content-Language" content="en">
-    <title>SEM Simulator</title>
-    <meta property="og:description" content="The scanning electron microscope simulator helps you learn how to operate an SEM through an unbranded universal interface. Learn how to choose the best settings for your sample and make adjustments to optimise your images.">
-    <meta property="og:title" content="Scanning Electron Microscope simulator">
+    <meta http-equiv="Content-Language" content="zh-CN">
+    <title>扫描电子显微镜模拟器</title>
+    <meta property="og:description" content="扫描电子显微镜模拟器用于学习 SEM 的基本操作，理解不同参数对图像的影响。">
+    <meta property="og:title" content="扫描电子显微镜模拟器">
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/SEM_simulator.css">
     <link rel="stylesheet" href="css/custom-dd-jquery-ui.css">
@@ -26,14 +26,17 @@ copyright:This work is licensed under a Creative Commons Attribution 4.0 Interna
 </head>
 
 <body>
-    
+
     <div id="simulator-base">
+        <div id="local-header">
+            <img id="local-logo" src="images/local-logo.png" alt="项目 logo">
+        </div>
         <div id="controls-left">
             <div id="top-controls-left">
                 <div id="chamber-btns" class="flex-between">
-                    <button id="btn-vent" value="off" class="btn btn-disabled" disabled>VENT</button>
-                    <button id="btn-chamber" value="off" class="btn btn-disabled" disabled>OPEN</button>
-                    <button id="btn-evacuate" value="off" class="btn btn-disabled" disabled>EVACUATE</button>
+                    <button id="btn-vent" value="off" class="btn btn-disabled" disabled>进气</button>
+                    <button id="btn-chamber" value="off" class="btn btn-disabled" disabled>打开</button>
+                    <button id="btn-evacuate" value="off" class="btn btn-disabled" disabled>抽真空</button>
                 </div>
                 <div id="snd-controls" class="flex-evenly">
                     <div id="ht-se-btns" class="flex">
@@ -43,7 +46,8 @@ copyright:This work is licensed under a Creative Commons Attribution 4.0 Interna
                     <div id="se" class="switch-div flex-around">
                         <p>SE</p>
                         <label class="switch">
-                            <input type="checkbox" id="btn-se" disabled> <span class="se-bse-chckbx round btn-disabled"></span> </label>
+                            <input type="checkbox" id="btn-se" disabled> <span
+                                class="se-bse-chckbx round btn-disabled"></span> </label>
                         <p>BSE</p>
                         <div id="se-bse-info" class="info-icon"></div>
                     </div>
@@ -52,61 +56,63 @@ copyright:This work is licensed under a Creative Commons Attribution 4.0 Interna
 
             <div id="sliders-div">
                 <div class="flex slider-label-div">
-                    <p class="slider-label">ACCELERATING VOLTAGE</p>
+                    <p class="slider-label">加速电压</p>
                     <div id="accvolt-info" class="info-icon"></div>
                 </div>
                 <div id="acc-volt" class="slider"></div>
 
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label">SPOT SIZE</p>
+                    <p class="slider-label">束斑尺寸</p>
                     <div id="spotz-info" class="info-icon"></div>
                 </div>
                 <div id="spot-size" class="slider"></div>
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label">WORKING DISTANCE</p>
+                    <p class="slider-label">工作距离</p>
                     <div id="zpos-info" class="info-icon"></div>
                 </div>
                 <div id="z-pos" class="slider"></div>
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label">BRIGHTNESS</p>
+                    <p class="slider-label">亮度</p>
                     <div id="bright-contrast-info" class="info-icon"></div>
                 </div>
                 <div id="brightness" class="slider"></div>
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label">CONTRAST</p>
+                    <p class="slider-label">对比度</p>
                     <div id="bright-contrast-info" class="info-icon"></div>
                 </div>
                 <div id="contrast" class="slider"></div>
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label">MAGNIFICATION</p>
+                    <p class="slider-label">放大倍数</p>
                 </div>
                 <div id="magnification" class="slider"></div>
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label">COARSE FOCUS</p>
+                    <p class="slider-label">粗聚焦</p>
                     <div id="focus-info" class="info-icon"></div>
                 </div>
                 <div id="focus-coarse" class="slider"></div>
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label">FINE FOCUS</p>
+                    <p class="slider-label">细聚焦</p>
                     <div id="focus-info" class="info-icon"></div>
                 </div>
                 <div id="focus-fine" class="slider"></div>
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label">X STIGMATOR &#160;</p><h4> &#8596;</h4>
+                    <p class="slider-label">X 像散校正 &#160;</p>
+                    <h4> &#8596;</h4>
                     <div id="astigmatism-info" class="info-icon"></div>
                 </div>
                 <div id="astigmatism-x" class="slider"></div>
 
                 <div class="flex slider-label-div">
-                    <p class="slider-label label-disablled">Y STIGMATOR &#160;</p><h3> &#8597;</h3>
+                    <p class="slider-label label-disablled">Y 像散校正 &#160;</p>
+                    <h3> &#8597;</h3>
                     <div id="astigmatism-info" class="info-icon"></div>
                 </div>
                 <div id="astigmatism-y" class="slider"></div>
@@ -115,67 +121,74 @@ copyright:This work is licensed under a Creative Commons Attribution 4.0 Interna
             <div id="mode-controls">
                 <label id="free-explore-label" for="free-explore-toggle">
                     <input type="checkbox" id="free-explore-toggle" disabled>
-                    <span>自由探索</span>
+                    <span>自由探索模式</span>
                 </label>
             </div>
         </div>
         <div id="right-panel">
             <div id="top-instructions">
-                <p id="top-instructions-txt">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                <p id="top-instructions-txt">请按提示完成 SEM 操作流程。</p>
             </div>
             <div class="controls-right flex-around">
                 <fieldset id="samples-fieldset">
-                    <label id="samples-label">SAMPLE</label>
+                    <label id="samples-label">样品</label>
                     <select id="samples" autocomplete="off">
                         <option value="0" selected="selected" disabled></option>
-                        <option value="sample1">WOOD</option>
-                        <option value="sample2">POLLEN</option>
-                        <option value="sample3">ROCK</option>
-                        <option value="sample4">STEEL</option>
+                        <option value="sample1">木材</option>
+                        <option value="sample2">花粉</option>
+                        <option value="sample3">岩石</option>
+                        <option value="sample4">钢材</option>
                     </select>
                 </fieldset>
                 <div id="btns-scan" class="right-btns flex-between">
                     <div id="scan-label" class="flex slider-label-div">
-                        <p class="slider-label">SCAN SPEED</p>
+                        <p class="slider-label">扫描速率</p>
                         <div id="scan-info" class="info-icon"></div>
                     </div>
-                    <button type="button" id="btn-tvrate" value="on" class="scan-rate btn btn-active" disabled>TV RATE</button>
-                    <button type="button" id="btn-scan1" value="off" class="scan-rate btn btn-disabled" disabled>SLOW SCAN 1</button>
-                    <button type="button" id="btn-scan2" value="off" class="scan-rate btn btn-disabled" disabled>SLOW SCAN 2</button>
+                    <button type="button" id="btn-tvrate" value="on" class="scan-rate btn btn-active"
+                        disabled>快速扫描</button>
+                    <button type="button" id="btn-scan1" value="off" class="scan-rate btn btn-disabled" disabled>慢扫
+                        1</button>
+                    <button type="button" id="btn-scan2" value="off" class="scan-rate btn btn-disabled" disabled>慢扫
+                        2</button>
                 </div>
                 <div id="btns-img" class="right-btns flex-between">
-                    <button type="button" id="btn-save" value="on" class="btn btn-disabled" disabled>SAVE IMAGE</button>
-                    <button type="button" id="btn-optimal" value="on" class="btn btn-disabled" disabled>OPTIMAL
-                        IMAGE</button>
+                    <button type="button" id="btn-save" value="on" class="btn btn-disabled" disabled>保存图像</button>
+                    <button type="button" id="btn-optimal" value="on" class="btn btn-disabled" disabled>最佳图像</button>
                 </div>
             </div>
 
             <div class="broken flex-around totally-hidden">
                 <div><img src="images/simulator/warning.svg" id="warning" alt="Warning sign">
                     <br>
-                    <p>YOU HAVE DESTROYED THE SAMPLE STAGE</p>
+                    <p>样品台已碰撞损坏</p>
                     <br>
-                    <button type="button" id="btn-reload" class="btn">START AGAIN</button>
+                    <button type="button" id="btn-reload" class="btn">重新开始</button>
                 </div>
             </div>
             <div id="micrograph-wrapper"><canvas id="micrograph-canvas"></canvas></div>
             <div class="instructionsPanel flex-around totally-hidden">
-                <button type="button" id="ok-keepWorking" class="btn">OK, GOT IT!</button>
+                <button type="button" id="ok-keepWorking" class="btn">知道了</button>
             </div>
             <div id="scalebar-div" class="flex-around totally-hidden">
                 <div id="scalebar"></div>
                 <p id="scale-unit"></p>
             </div>
         </div>
+        <div id="credits-panel">
+            <span>Original work by Andres Vasquez for Microscopy Australia.</span>
+            <span>Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).</span>
+            <span class="credits-dev">Local adaptation by jsbywhc and flareflaw.</span>
+        </div>
     </div>
     <!-- THE EXAMPLE MODAL -->
     <div id="optimal-div" class="modal totally-hidden">
         <div class="modal-top flex-between">
-            <h2>OPTIMAL MICROGRAPH</h2> 
-            <button type="button" id="btn-settings" class="btn">REVEAL SETTINGS</button>
-            <p id="example-settings" class="totally-hiddden">AV = 10kV, SS = 1nm, WD = 10mm</p>
+            <h2>最佳显微图像</h2>
+            <button type="button" id="btn-settings" class="btn">显示参数</button>
+            <p id="example-settings" class="totally-hiddden">加速电压 = 10 kV，束斑尺寸 = 1 nm，工作距离 = 10 mm</p>
             <span id="close-example" class="close-modal">&times;</span>
-        </div> 
+        </div>
         <img id="example-img" alt="Example of a good micrograph">
     </div>
 
@@ -183,7 +196,7 @@ copyright:This work is licensed under a Creative Commons Attribution 4.0 Interna
         <div id="info-modal-top" class="modal-top">
             <h2></h2> <span id="close-info" class="close-modal">&times;</span>
         </div>
-        <p id="info-txt">Please wait while the image scans</p>
+        <p id="info-txt">图像正在扫描，请稍候。</p>
     </div>
     <script src="js/simulator_snippets.js"></script>
     <script src="js/SEM_instruction_steps.js"></script>
@@ -192,5 +205,6 @@ copyright:This work is licensed under a Creative Commons Attribution 4.0 Interna
     <script src="js/StackBlur.js"></script>
     <script src="js/jquery-ui-slider-pips.min.js"></script>
     <script src="js/SEM_simulator.js"></script>
-</body></html>
+</body>
 
+</html>
