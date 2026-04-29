@@ -119,6 +119,8 @@ bse_switch = false;
 var brght_bol = false;
 var cntrs_bol = false;
 var focusTimeout;
+var focusCoarseKeyStep = 0.5;
+var focusFineKeyStep = 1;
 
 
 // ======================= START ======================== //
@@ -382,6 +384,7 @@ $(document).ready(function () {
         range: "min",
         min: 1,
         max: maxBlur,
+        step: 0.5,
         value: 30,
         animate: true,
         start: function (event, ui) {
@@ -405,8 +408,7 @@ $(document).ready(function () {
             $("#focus-fine").toggleClass("current-slider", false);
         },
         slide: function (event, ui) {
-            focusFine = ui.value / 10;
-            if (focusFine > allFocus) focusFine = allFocus - (focusFine - allFocus);
+            syncFineFocusValue(ui.value);
             focus_fn();
         },
         stop: function (event, ui) {
@@ -546,6 +548,49 @@ $(document).ready(function () {
 // ===================== ============== END SLIDERS END ============= ======================== //
 triggerResize();
 window.onresize = triggerResize;
+
+$(document).on("keydown", function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if ($(event.target).is("input, textarea, select, [contenteditable='true']")) return;
+
+    let handled = false;
+
+    // Wheel-to-key adapters emit frequent z/x/c/v pulses, so keep each nudge small.
+    switch ((event.key || "").toLowerCase()) {
+        case "z":
+            handled = nudgeSlider("#focus-coarse", -focusCoarseKeyStep);
+            if (handled) {
+                focus_fn();
+                if (SEM_step_num == 13 && allFocus <= 6.5) next_step();
+            }
+            break;
+        case "x":
+            handled = nudgeSlider("#focus-coarse", focusCoarseKeyStep);
+            if (handled) {
+                focus_fn();
+                if (SEM_step_num == 13 && allFocus <= 6.5) next_step();
+            }
+            break;
+        case "c":
+            handled = nudgeSlider("#focus-fine", -focusFineKeyStep);
+            if (handled) {
+                syncFineFocusValue();
+                focus_fn();
+                if (SEM_step_num == 14) next_step();
+            }
+            break;
+        case "v":
+            handled = nudgeSlider("#focus-fine", focusFineKeyStep);
+            if (handled) {
+                syncFineFocusValue();
+                focus_fn();
+                if (SEM_step_num == 14) next_step();
+            }
+            break;
+    }
+
+    if (handled) event.preventDefault();
+});
 
 // ======================= START ======================== //
 $('.btn').click(function (e) {
@@ -926,6 +971,26 @@ function focus_fn() {
     if (allFocus < 0) allFocus = allFocus * (-1);
     allFocus += reducedBlur;
     if (htOn) drawIt();
+}
+
+function syncFineFocusValue(sliderValue = $("#focus-fine").slider("value")) {
+    focusFine = sliderValue / 10;
+    if (focusFine > allFocus) focusFine = allFocus - (focusFine - allFocus);
+}
+
+function nudgeSlider(sliderSelector, delta) {
+    let slider = $(sliderSelector);
+    if (!slider.length || slider.slider("option", "disabled")) return false;
+
+    let min = Number(slider.slider("option", "min"));
+    let max = Number(slider.slider("option", "max"));
+    let currentValue = Number(slider.slider("value"));
+    let nextValue = Math.max(min, Math.min(max, currentValue + delta));
+
+    if (nextValue === currentValue) return false;
+
+    slider.slider("value", nextValue);
+    return true;
 }
 // ======================= ================================= =============================== //
 
