@@ -1,67 +1,66 @@
-# MyScope 爬取脚本
+# SEM Simulation Local 公益展示版
 
-这个仓库现在提供一个最小可执行爬虫，用来从 `https://myscope.training/SEM_simulator.html` 出发，抓取入口页及其同域静态资源，并把结果保存到本地目录。
+这是一个基于原网页 SEM 模拟器改编的本地公益展示项目。
 
-## 用法
+原网站：<https://myscope.training/SEM_simulator.html>
 
-本地模拟器一键启动:
+原作品由 Andres Vasquez 为 Microscopy Australia 制作，原作品采用 Creative Commons Attribution 4.0 International（CC BY 4.0）许可。本项目已在页面中保留原作者与许可署名。
 
-```powershell
-.\start_sem_simulator.cmd
-```
+## 项目用途
 
-它会启动本地 HTTP 服务，并自动打开:
+本项目仅用于公益科学展示、科普互动和教学体验，帮助观众理解扫描电子显微镜（SEM）的基本操作流程，以及电压、光斑大小、工作距离、亮度、对比度、聚焦、像散校正、放大倍率等参数对显微图像的影响。
 
-```text
-http://127.0.0.1:8000/SEM_simulator.html
-```
+## 主要修改
 
-如果 8000 端口已被占用，脚本会自动尝试下一个可用端口。
+在原模拟器基础上，本地版本做了以下适配：
 
-手动指定端口:
+- 对原页面做了汉化，包括界面文字、按钮、提示信息和部分说明文本。
+- 支持本地离线/局域网运行，便于公益展台部署。
+- 增加键盘快捷键，用于适配实体旋钮和按键控制器。
+- 增加“自由探索模式”，让小朋友或初学者可以不严格按照流程，直接尝试不同参数对图像的影响。
+- 调整部分交互细节，使其更适合现场展示和儿童体验。
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\serve_sem_local.ps1 -Port 8080
-```
+## 快捷键
 
-只启动服务，不自动打开浏览器:
+### 按钮与模式
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\serve_sem_local.ps1 -NoBrowser
-```
+| 按键 | 功能 |
+| --- | --- |
+| A | 高压 HT 开关 |
+| S | SE/BSE 切换 |
+| D | 进气 |
+| F | 打开样品仓 |
+| G | 抽真空 |
+| 1 / 2 / 3 / 4 | 选择样品 |
+| 5 | 快速扫描 |
+| 6 | 慢扫 1 |
+| 7 | 慢扫 2 |
 
-停止服务: 在启动窗口按 `Ctrl+C`。
+### 参数调节
 
-## 爬取脚本
+| 按键 | 功能 |
+| --- | --- |
+| Q / W | 加速电压 减小 / 增大 |
+| E / R | 光斑大小 减小 / 增大 |
+| T / Y | Z 位置 减小 / 增大 |
+| U / I | 亮度 减小 / 增大 |
+| O / P | 对比度 减小 / 增大 |
+| J / K | 放大倍率 减小 / 增大 |
+| Z / X | 粗聚焦 减小 / 增大 |
+| C / V | 细聚焦 减小 / 增大 |
+| B / N | X 像散校正 减小 / 增大 |
+| M / L | Y 像散校正 减小 / 增大 |
 
-```powershell
-python .\scrape_site.py
-```
 
-常见参数：
+## 关于 Logo 与署名
 
-```powershell
-python .\scrape_site.py `
-  --output-dir .\scraped_site `
-  --max-pages 1 `
-  --max-files 300 `
-  --delay 0.3
-```
+页面中已经署名原作者与原许可。本项目仅用于公益科学项目。
 
-如果你确实要沿着页面里的同域链接继续抓更多 HTML 页面：
+页面或素材中的 logo/单位标识仅用于标记公益科学项目的举办地或展示场景，不代表该单位参与、认可、授权或承担与本项目相关的责任；本项目与相关单位无隶属或代表关系。
 
-```powershell
-python .\scrape_site.py --follow-pages --max-pages 100 --max-files 1000
-```
+## 许可与声明
 
-如果确认目标站点允许且你需要忽略 `robots.txt`：
+- 原作品版权与许可归原作者及原项目所有。
+- 本地改编部分仅服务于公益科学展示和科普教育用途。
+- 如需进一步传播、公开部署或商业使用，请自行确认原作品许可和相关素材授权要求。
 
-```powershell
-python .\scrape_site.py --ignore-robots
-```
-
-执行完成后：
-
-- 下载内容会保存在 `output-dir` 指定目录下
-- 抓取清单会写入 `manifest.json`
-- HTML、图片、脚本、样式等资源会按 URL 路径落盘

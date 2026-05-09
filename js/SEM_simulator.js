@@ -595,6 +595,7 @@ $(document).ready(function () {
         range: "min",
         min: 10,
         max: 35,
+        step: 0.1,
         value: 10,
         animate: true,
         start: function (event, ui) {
@@ -646,6 +647,7 @@ $(document).ready(function () {
         range: "min",
         min: 0,
         max: 40,
+        step: 0.5,
         value: 0,
         animate: true,
         start: function (event, ui) {
@@ -669,6 +671,7 @@ $(document).ready(function () {
         range: "min",
         min: 0,
         max: 40,
+        step: 0.5,
         value: 0,
         animate: true,
         start: function (event, ui) {
