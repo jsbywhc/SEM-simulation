@@ -1,8 +1,23 @@
 var SEM_step_num = 1;
 
-function next_step() {
+function run_next_step_now() {
     let callback = 'SEM_step_' + SEM_step_num;
     window[callback]()
+}
+
+function next_step() {
+    if (!window.freeExploreMode && (SEM_step_num == 8 || SEM_step_num == 10 || SEM_step_num == 11)) {
+        let expectedStep = SEM_step_num;
+        clearTimeout(window.shortcutNextStepTimeout);
+        window.shortcutNextStepTimeout = setTimeout(function () {
+            window.shortcutNextStepTimeout = null;
+            if (window.freeExploreMode || SEM_step_num != expectedStep) return;
+            run_next_step_now();
+        }, window.shortcutNextStepDelay || 2000);
+        return;
+    }
+
+    run_next_step_now();
 }
 
 function SEM_step_1() {

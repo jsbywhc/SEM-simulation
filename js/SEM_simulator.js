@@ -135,6 +135,8 @@ var focusCoarseKeyStep = 0.5;
 var focusFineKeyStep = 1;
 var shortcutDrawFrame = null;
 var shortcutAstigmatismDirty = false;
+var shortcutNextStepDelay = 2000;
+var shortcutNextStepTimeout = null;
 
 if ($.ui && $.ui.slider) {
     $.ui.slider.prototype._normValueFromMouse = function (position) {
@@ -531,10 +533,7 @@ $(document).ready(function () {
         },
         stop: function (event, ui) {
             if (!freeExploreMode && SEM_step_num == 6 && ui.value <= 3 && ui.value != 0 ) {
-                $("#z-pos").toggleClass("current-slider", false);;
-                $("#z-pos").slider("disable");
-                stopSEMLoop();
-                SEMChamberAnimation(true, 55, 66, liftStage);
+                scheduleInitialWorkingDistanceStep(ui.value);
             }
 
             if (SEM_step_num != 6 && zposFocus == 8) {
@@ -714,6 +713,25 @@ $(document).ready(function () {
 triggerResize();
 window.onresize = triggerResize;
 
+function scheduleInitialWorkingDistanceStep(value = Number($("#z-pos").slider("value"))) {
+    if (freeExploreMode || SEM_step_num != 6 || value > 3 || value == 0) return false;
+
+    clearTimeout(shortcutNextStepTimeout);
+    shortcutNextStepTimeout = setTimeout(function () {
+        shortcutNextStepTimeout = null;
+
+        let currentValue = Number($("#z-pos").slider("value"));
+        if (freeExploreMode || SEM_step_num != 6 || currentValue > 3 || currentValue == 0) return;
+
+        $("#z-pos").toggleClass("current-slider", false);
+        $("#z-pos").slider("disable");
+        stopSEMLoop();
+        SEMChamberAnimation(true, 55, 66, liftStage);
+    }, shortcutNextStepDelay);
+
+    return true;
+}
+
 function handleSliderShortcut(sliderSelector, direction) {
     let slider = $(sliderSelector);
     if (!slider.length || slider.slider("option", "disabled")) return false;
@@ -734,7 +752,6 @@ function handleSliderShortcut(sliderSelector, direction) {
             accVoltSlider = parseInt(scroll_equation(value, 0, 4, -20, 50));
             scheduleShortcutDraw();
             if (!freeExploreMode && SEM_step_num == 8) {
-                $("#btn-ht").toggleClass("btn-disabled", false);
                 next_step();
             }
             break;
@@ -752,10 +769,7 @@ function handleSliderShortcut(sliderSelector, direction) {
             focus_fn(false);
             scheduleShortcutDraw();
             if (!freeExploreMode && SEM_step_num == 6 && value <= 3 && value != 0) {
-                $("#z-pos").toggleClass("current-slider", false);
-                $("#z-pos").slider("disable");
-                stopSEMLoop();
-                SEMChamberAnimation(true, 55, 66, liftStage);
+                scheduleInitialWorkingDistanceStep(value);
             }
             if (SEM_step_num != 6 && zposFocus == 8) {
                 $("#micrograph-wrapper").toggleClass("totally-hidden", true);
