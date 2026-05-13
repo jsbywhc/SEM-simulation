@@ -13,7 +13,7 @@ function next_step() {
             window.shortcutNextStepTimeout = null;
             if (window.freeExploreMode || SEM_step_num != expectedStep) return;
             run_next_step_now();
-        }, window.shortcutNextStepDelay || 2000);
+        }, window.shortcutNextStepDelay || 500);
         return;
     }
 

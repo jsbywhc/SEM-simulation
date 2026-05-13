@@ -135,7 +135,7 @@ var focusCoarseKeyStep = 0.5;
 var focusFineKeyStep = 1;
 var shortcutDrawFrame = null;
 var shortcutAstigmatismDirty = false;
-var shortcutNextStepDelay = 2000;
+var shortcutNextStepDelay = 500;
 var shortcutNextStepTimeout = null;
 
 if ($.ui && $.ui.slider) {
