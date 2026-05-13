@@ -841,7 +841,7 @@ function scheduleShortcutDraw() {
 
 $(document).on("keydown", function (event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if ($(event.target).is("input, textarea, select, [contenteditable='true']")) return;
+    if ($(event.target).is("textarea, select, [contenteditable='true'], input:not([type='checkbox'])")) return;
 
     let handled = false;
     let key = (event.key || "").toLowerCase();
