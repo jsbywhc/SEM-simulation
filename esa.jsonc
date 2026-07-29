@@ -1,0 +1,9 @@
+{
+  "name": "sem-simulation",
+  "installCommand": "",
+  "buildCommand": "rm -rf dist && mkdir -p dist && cp -R index.html LICENSE css js images dist/",
+  "assets": {
+    "directory": "./dist"
+  }
+}
+

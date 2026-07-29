@@ -2,3 +2,4 @@ __pycache__/
 test_site.py
 test_site.ps1
 test_site.cmd
+dist/

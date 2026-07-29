@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+set -eu
+
+cd -- "$(dirname -- "$0")"
+
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 run_local.py "$@"
+fi
+
+if command -v python >/dev/null 2>&1; then
+    exec python run_local.py "$@"
+fi
+
+echo "Python 3 was not found. Install Python 3 and try again." >&2
+exit 1
